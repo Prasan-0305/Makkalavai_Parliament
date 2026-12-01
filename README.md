@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # MAKKALAVAI
 
 > **Every Voice. Every Language. One Parliament.**
@@ -103,3 +104,7 @@ The app embeds YouTube's privacy-enhanced player and does not download or restre
 - **AI Service (`ai-service/`)**: `python -m pytest -v`
 - **Backend (`backend/`)**: `npm run build && npm test`
 - **Frontend (`frontend/`)**: `npm run build`
+=======
+# Makkalavai_Parliament
+short it in 350 characters MAKKALAVAI is an AI-powered Indian Parliament monitoring platform that makes Lok Sabha and Rajya Sabha proceedings accessible through real-time speech transcription, multilingual translation, interactive seating maps, animated MP avatars, and searchable MP profiles. Every Voice. Every Language. One Parliament.
+>>>>>>> 433635d684dae812ba8187fda2088e020dcc8d62
