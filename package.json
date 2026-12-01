@@ -1,0 +1,11 @@
+{
+  "name": "makkalavai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MAKKALAVAI — AI-Powered Indian Parliamentary Monitoring Platform",
+  "scripts": {
+    "dev": "node scripts/dev-all.mjs",
+    "build:backend": "npm --prefix backend run build",
+    "build:frontend": "npm --prefix frontend run build"
+  }
+}

@@ -1,0 +1,22 @@
+[
+  {
+    "mpCode": "LS18-007",
+    "fullName": "Kanimozhi Karunanidhi",
+    "houseCode": "LOK_SABHA",
+    "partyShort": "DMK",
+    "stateName": "Tamil Nadu",
+    "constituencyName": "Thoothukkudi",
+    "reservedCategory": "GEN",
+    "officialProfileUrl": "https://sansad.in/ls/members"
+  },
+  {
+    "mpCode": "RS-006",
+    "fullName": "P. Chidambaram",
+    "houseCode": "RAJYA_SABHA",
+    "partyShort": "INC",
+    "stateName": "Tamil Nadu",
+    "constituencyName": "Tamil Nadu (Rajya Sabha)",
+    "reservedCategory": "GEN",
+    "officialProfileUrl": "https://sansad.in/rs/members"
+  }
+]

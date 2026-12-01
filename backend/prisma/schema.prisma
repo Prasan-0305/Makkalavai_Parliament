@@ -1,0 +1,325 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum HouseCode {
+  LOK_SABHA
+  RAJYA_SABHA
+}
+
+enum SessionStatus {
+  SCHEDULED
+  LIVE
+  ADJOURNED
+  CONCLUDED
+  DEMO
+}
+
+enum StreamStatus {
+  ONLINE
+  OFFLINE
+  CONNECTING
+  UNAVAILABLE
+  DEMO
+}
+
+enum VerificationStatus {
+  VERIFIED
+  CORROBORATED
+  UNVERIFIED
+  UNKNOWN
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  EDITED
+}
+
+model Role {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  users       User[]
+  createdAt   DateTime @default(now())
+}
+
+model User {
+  id            String          @id @default(cuid())
+  email         String          @unique
+  passwordHash  String
+  fullName      String
+  preferredLang String          @default("en")
+  isActive      Boolean         @default(true)
+  roleId        String
+  role          Role            @relation(fields: [roleId], references: [id])
+  auditLogs     AdminAuditLog[]
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+}
+
+model ParliamentHouse {
+  id              String              @id @default(cuid())
+  code            HouseCode           @unique
+  name            String
+  nativeName      String?
+  totalStrength   Int
+  chamberCapacity Int
+  description     String?
+  mps             MP[]
+  constituencies  Constituency[]
+  seats           ParliamentSeat[]
+  sessions        ParliamentSession[]
+  liveStreams     LiveStream[]
+  createdAt       DateTime            @default(now())
+}
+
+model State {
+  id             String         @id @default(cuid())
+  code           String         @unique
+  name           String         @unique
+  region         String
+  isUnionTerr    Boolean        @default(false)
+  constituencies Constituency[]
+  mps            MP[]
+}
+
+model PoliticalParty {
+  id          String  @id @default(cuid())
+  shortName   String  @unique
+  fullName    String
+  colorHex    String
+  alliance    String  @default("OTHER")
+  symbolName  String?
+  mps         MP[]
+}
+
+model Constituency {
+  id               String          @id @default(cuid())
+  name             String
+  code             String?
+  reservedCategory String          @default("GEN")
+  stateId          String
+  state            State           @relation(fields: [stateId], references: [id])
+  houseId          String
+  house            ParliamentHouse @relation(fields: [houseId], references: [id])
+  mps              MP[]
+
+  @@unique([name, stateId, houseId])
+}
+
+model MP {
+  id                 String          @id @default(cuid())
+  mpCode             String          @unique
+  honorific          String?
+  fullName           String
+  officialPhotoUrl   String?
+  biography          String?
+  officialProfileUrl String?
+  email              String?
+  termLabel          String          @default("18th Lok Sabha / Current")
+  isActive           Boolean         @default(true)
+  isVerifiedData     Boolean         @default(true)
+
+  houseId            String
+  house              ParliamentHouse @relation(fields: [houseId], references: [id])
+  partyId            String
+  party              PoliticalParty  @relation(fields: [partyId], references: [id])
+  stateId            String
+  state              State           @relation(fields: [stateId], references: [id])
+  constituencyId     String
+  constituency       Constituency    @relation(fields: [constituencyId], references: [id])
+
+  avatar             MPAvatar?
+  seat               ParliamentSeat?
+  attendance         MPAttendance[]
+  speeches           Speech[]
+  speakerEvents      SpeakerEvent[]
+
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+
+  @@index([fullName])
+  @@index([houseId, partyId, stateId])
+}
+
+model MPAvatar {
+  id              String   @id @default(cuid())
+  mpId            String   @unique
+  mp              MP       @relation(fields: [mpId], references: [id], onDelete: Cascade)
+  style           String   @default("EDITORIAL_CARTOON")
+  customAvatarUrl String?
+  svgConfigJson   String
+  updatedAt       DateTime @updatedAt
+}
+
+model ParliamentSeat {
+  id         String          @id @default(cuid())
+  houseId    String
+  house      ParliamentHouse @relation(fields: [houseId], references: [id])
+  seatNumber String
+  seatLabel  String
+  block      String          @default("CENTER")
+  rowNumber  Int
+  seatInRow  Int
+  coordX     Float
+  coordY     Float
+  angleDeg   Float           @default(0)
+  isVerified Boolean         @default(false)
+  notes      String?
+  mpId       String?         @unique
+  mp         MP?             @relation(fields: [mpId], references: [id], onDelete: SetNull)
+  updatedAt  DateTime        @updatedAt
+
+  @@unique([houseId, seatNumber])
+  @@index([houseId, block])
+}
+
+model ParliamentSession {
+  id            String          @id @default(cuid())
+  houseId       String
+  house         ParliamentHouse @relation(fields: [houseId], references: [id])
+  title         String
+  sessionNumber String?
+  startDate     DateTime
+  endDate       DateTime?
+  status        SessionStatus   @default(SCHEDULED)
+  isDemo        Boolean         @default(false)
+  speeches      Speech[]
+  speakerEvents SpeakerEvent[]
+  liveStreams   LiveStream[]
+  attendances   MPAttendance[]
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+}
+
+model LiveStream {
+  id              String             @id @default(cuid())
+  houseId         String
+  house           ParliamentHouse    @relation(fields: [houseId], references: [id])
+  sessionId       String?
+  session         ParliamentSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  title           String
+  streamUrl       String?
+  streamType      String             @default("SANSAD_TV")
+  sourceProvider  String             @default("Sansad TV Official")
+  status          StreamStatus       @default(OFFLINE)
+  isAuthorized    Boolean            @default(true)
+  isDemo          Boolean            @default(false)
+  lastHeartbeatAt DateTime?
+  updatedAt       DateTime           @updatedAt
+}
+
+model SpeakerEvent {
+  id                 String             @id @default(cuid())
+  sessionId          String
+  session            ParliamentSession  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  mpId               String?
+  mp                 MP?                @relation(fields: [mpId], references: [id], onDelete: SetNull)
+  isUnknownSpeaker   Boolean            @default(false)
+  diarizationLabel   String             @default("SPEAKER_00")
+  verificationStatus VerificationStatus @default(UNKNOWN)
+  confidence         Float              @default(0)
+  startedAt          DateTime           @default(now())
+  endedAt            DateTime?
+  reviewStatus       ReviewStatus       @default(PENDING)
+  reviewedBy         String?
+  notes              String?
+  createdAt          DateTime           @default(now())
+
+  @@index([sessionId, startedAt])
+}
+
+model Speech {
+  id               String            @id @default(cuid())
+  sessionId        String
+  session          ParliamentSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  mpId             String?
+  mp               MP?               @relation(fields: [mpId], references: [id], onDelete: SetNull)
+  isUnknownSpeaker Boolean           @default(false)
+  topic            String
+  agendaItem       String?
+  originalLanguage String            @default("en")
+  startedAt        DateTime          @default(now())
+  endedAt          DateTime?
+  durationSeconds  Int               @default(0)
+  confidenceScore  Float             @default(0)
+  isAiGenerated    Boolean           @default(true)
+  isDemo           Boolean           @default(false)
+  transcripts      Transcript[]
+  translations     Translation[]
+  createdAt        DateTime          @default(now())
+
+  @@index([sessionId, startedAt])
+  @@index([mpId])
+}
+
+model Transcript {
+  id            String        @id @default(cuid())
+  speechId      String
+  speech        Speech        @relation(fields: [speechId], references: [id], onDelete: Cascade)
+  sequenceIndex Int
+  startTimeMs   Int
+  endTimeMs     Int
+  languageCode  String
+  text          String
+  confidence    Float         @default(0.9)
+  isAiGenerated Boolean       @default(true)
+  speakerLabel  String        @default("UNKNOWN SPEAKER")
+  translations  Translation[]
+  createdAt     DateTime      @default(now())
+
+  @@index([speechId, sequenceIndex])
+}
+
+model Translation {
+  id                 String       @id @default(cuid())
+  speechId           String
+  speech             Speech       @relation(fields: [speechId], references: [id], onDelete: Cascade)
+  transcriptId       String?
+  transcript         Transcript?  @relation(fields: [transcriptId], references: [id], onDelete: Cascade)
+  targetLanguage     String
+  translatedText     String
+  confidence         Float        @default(0.9)
+  preservedTermsJson String?
+  provider           String       @default("MAKKALAVAI-IndicPipeline")
+  reviewStatus       ReviewStatus @default(PENDING)
+  createdAt          DateTime     @default(now())
+
+  @@index([speechId, targetLanguage])
+}
+
+model MPAttendance {
+  id            String            @id @default(cuid())
+  mpId          String
+  mp            MP                @relation(fields: [mpId], references: [id], onDelete: Cascade)
+  sessionId     String
+  session       ParliamentSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  daysPresent   Int               @default(0)
+  totalDays     Int               @default(0)
+  attendancePct Float             @default(0)
+  sourceNote    String?
+  updatedAt     DateTime          @updatedAt
+
+  @@unique([mpId, sessionId])
+}
+
+model AdminAuditLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action     String
+  entityType String
+  entityId   String?
+  detailsJson String?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+}

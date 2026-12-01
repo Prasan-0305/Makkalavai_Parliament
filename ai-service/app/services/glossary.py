@@ -1,0 +1,175 @@
+"""
+Parliamentary & Constitutional Terminology Registry and Supported Indian Languages.
+Ensures critical constitutional, procedural, and legislative phrases retain precise
+meaning across multilingual AI translation.
+"""
+
+from typing import Dict, List
+
+SUPPORTED_LANGUAGES = [
+    {"code": "en", "name": "English", "native_name": "English", "script": "Latin"},
+    {"code": "hi", "name": "Hindi", "native_name": "हिन्दी", "script": "Devanagari"},
+    {"code": "ta", "name": "Tamil", "native_name": "தமிழ்", "script": "Tamil"},
+    {"code": "te", "name": "Telugu", "native_name": "తెలుగు", "script": "Telugu"},
+    {"code": "ml", "name": "Malayalam", "native_name": "മലയാളം", "script": "Malayalam"},
+    {"code": "kn", "name": "Kannada", "native_name": "ಕನ್ನಡ", "script": "Kannada"},
+    {"code": "bn", "name": "Bengali", "native_name": "বাংলা", "script": "Bengali"},
+    {"code": "mr", "name": "Marathi", "native_name": "मराठी", "script": "Devanagari"},
+    {"code": "gu", "name": "Gujarati", "native_name": "ગુજરાતી", "script": "Gujarati"},
+    {"code": "pa", "name": "Punjabi", "native_name": "ਪੰਜਾਬੀ", "script": "Gurmukhi"},
+    {"code": "or", "name": "Odia", "native_name": "ଓଡ଼ିଆ", "script": "Odia"},
+    {"code": "as", "name": "Assamese", "native_name": "অসমীয়া", "script": "Bengali-Assamese"},
+    {"code": "ur", "name": "Urdu", "native_name": "اردو", "script": "Perso-Arabic"},
+    {"code": "sa", "name": "Sanskrit", "native_name": "संस्कृतम्", "script": "Devanagari"},
+    {"code": "ks", "name": "Kashmiri", "native_name": "कॉशुर / کٲشُر", "script": "Devanagari/Perso-Arabic"},
+]
+
+LANGUAGE_MAP: Dict[str, Dict[str, str]] = {lang["code"]: lang for lang in SUPPORTED_LANGUAGES}
+
+# Verified parliamentary & constitutional glossary mappings
+PARLIAMENTARY_GLOSSARY: Dict[str, Dict[str, str]] = {
+    "Lok Sabha": {
+        "ta": "மக்களவை",
+        "hi": "लोक सभा",
+        "te": "లోక్‌సభ",
+        "ml": "ലോക്‌സഭ",
+        "kn": "ಲೋಕಸಭೆ",
+        "bn": "লোকসভা",
+        "mr": "लोकसभा",
+        "gu": "લોકસભા",
+        "pa": "ਲੋਕ ਸਭਾ",
+        "or": "ଲୋକସଭା",
+        "as": "লোকসভা",
+        "ur": "لوک سبھا",
+        "sa": "लोकसभा",
+    },
+    "Rajya Sabha": {
+        "ta": "மாநிலங்களவை",
+        "hi": "राज्य सभा",
+        "te": "రాజ్యసభ",
+        "ml": "രാജ്യസഭ",
+        "kn": "ರಾಜ್ಯಸಭೆ",
+        "bn": "রাজ্যসভা",
+        "mr": "राज्यसभा",
+        "gu": "રાજ્યસભા",
+        "pa": "ਰਾਜ ਸਭਾ",
+        "or": "ରାଜ୍ୟସଭା",
+        "as": "ৰাজ্যসভা",
+        "ur": "راجیہ سبھا",
+        "sa": "राज्यसभा",
+    },
+    "Question Hour": {
+        "ta": "கேள்வி நேரம்",
+        "hi": "प्रश्न काल",
+        "te": "ప్రశ్నోత్తరాల సమయం",
+        "ml": "ചോദ്യോത്തര വേള",
+        "kn": "ಪ್ರಶ್ನೋತ್ತರ ವೇಳೆ",
+        "bn": "প্রশ্নোত্তর পর্ব",
+        "mr": "प्रश्नोत्तराचा तास",
+        "gu": "પ્રશ્નોત્તરી કાળ",
+        "pa": "ਪ੍ਰਸ਼ਨ ਕਾਲ",
+        "or": "ପ୍ରଶ୍ନକାଳ",
+        "as": "প্ৰশ্নকাল",
+        "ur": "وقفہ سوالات",
+        "sa": "प्रश्नकालः",
+    },
+    "Zero Hour": {
+        "ta": "பூஜ்ஜிய நேரம்",
+        "hi": "शून्य काल",
+        "te": "శూన్య సమయం",
+        "ml": "ശൂന്യവേള",
+        "kn": "ಶೂನ್ಯ ವೇಳೆ",
+        "bn": "শূন্য প্রহর",
+        "mr": "शून्य प्रहर",
+        "gu": "શૂન્યકાળ",
+        "pa": "ਸਿਫ਼ਰ ਕਾਲ",
+        "or": "ଶୂନ୍ୟକାଳ",
+        "as": "শূন্য কাল",
+        "ur": "زیرو آور",
+        "sa": "शून्यकालः",
+    },
+    "Consolidated Fund of India": {
+        "ta": "இந்தியத் தொகுப்பு நிதி",
+        "hi": "भारत की संचित निधि",
+        "te": "భారత సంఘటిత నిధి",
+        "ml": "ഇന്ത്യൻ കൺസോളിഡേറ്റഡ് ഫണ്ട്",
+        "kn": "ಭಾರತದ ಸಂಚಿತ ನಿಧಿ",
+        "bn": "ভারতের সঞ্চিত তহবিল",
+        "mr": "भारताचा एकत्रित निधी",
+        "gu": "ભારતનું સંચિત ભંડોળ",
+        "pa": "ਭਾਰਤ ਦਾ ਸੰਚਿਤ ਫੰਡ",
+        "or": "ଭାରତର ସଞ୍ଚିତ ପାଣ୍ଠି",
+        "as": "ভাৰতৰ সঞ্চিত নিধি",
+        "ur": "مجموعی فنڈ آف انڈیا",
+        "sa": "भारतस्य संचितनिधिः",
+    },
+    "Speaker": {
+        "ta": "சபாநாயகர்",
+        "hi": "अध्यक्ष महोदय",
+        "te": "సభాపతి",
+        "ml": "സ്പീക്കർ",
+        "kn": "ಸಭಾಧ್ಯಕ್ಷರು",
+        "bn": "অধ্যক্ষ",
+        "mr": "अध्यक्ष",
+        "gu": "અધ્યક્ષ",
+        "pa": "ਸਪੀਕਰ",
+        "or": "ବାଚସ୍ପତି",
+        "as": "অধ্যক্ষ",
+        "ur": "اسپیکر",
+        "sa": "अध्यक्षः",
+    },
+    "Constitution of India": {
+        "ta": "இந்திய அரசியலமைப்பு",
+        "hi": "भारत का संविधान",
+        "te": "భారత రాజ్యాంగం",
+        "ml": "ഇന്ത്യൻ ഭരണഘടന",
+        "kn": "ಭಾರತದ ಸಂವಿಧಾನ",
+        "bn": "ভারতের সংবিধান",
+        "mr": "भारतीय संविधान",
+        "gu": "ભારતનું બંધારण",
+        "pa": "ਭਾਰਤ ਦਾ ਸੰਵਿਧਾਨ",
+        "or": "ଭାରତର ସମ୍ବିধান",
+        "as": "ভাৰতৰ সংবিধান",
+        "ur": "آئینِ ہند",
+        "sa": "भारतसंविधानम्",
+    },
+    "Privilege Motion": {
+        "ta": "உரிமை மீறல் தீர்மானம்",
+        "hi": "विशेषाधिकार हनन प्रस्ताव",
+        "te": "సభా హక్కుల తీర్మానం",
+        "ml": "അവകാശലംഘന പ്രമേയം",
+        "kn": "ಹಕ್ಕುಚ್ಯುತಿ ನಿರ್ಣಯ",
+        "bn": "স্বাধিকার ভঙ্গের প্রস্তাব",
+        "mr": "हक्कभंग प्रस्ताव",
+        "gu": "વિશેષાધિકાર ભંગ પ્રસ્તાવ",
+        "pa": "ਵਿਸ਼ੇਸ਼ ਅਧਿਕਾਰ ਪ੍ਰਸਤਾਵ",
+        "or": "ସ୍ୱାଧିକାର ଭଙ୍ଗ ପ୍ରସ୍ତାବ",
+        "as": "বিশেষাধিকাৰ ভংগ প্ৰস্তাৱ",
+        "ur": "تحریکِ استحقاق",
+        "sa": "विशेषाधिकारप्रस्तावः",
+    },
+    "Bill": {
+        "ta": "சட்ட முன்வடிவு",
+        "hi": "विधेयक",
+        "te": "బిల్లు",
+        "ml": "ബിൽ",
+        "kn": "ವಿಧೇಯಕ",
+        "bn": "বিল",
+        "mr": "विधेयक",
+        "gu": "વિધેયક",
+        "pa": "ਬਿੱਲ",
+        "or": "ବିଧେୟକ",
+        "as": "বিধেয়ক",
+        "ur": "بل",
+        "sa": "विधेयकम्",
+    },
+}
+
+
+def find_preserved_terms(text: str, target_lang: str) -> List[Dict[str, str]]:
+    found: List[Dict[str, str]] = []
+    lower_text = text.lower()
+    for term, mapping in PARLIAMENTARY_GLOSSARY.items():
+        if term.lower() in lower_text and target_lang in mapping:
+            found.append({"source_term": term, "target_term": mapping[target_lang]})
+    return found
